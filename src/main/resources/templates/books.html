@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Книги</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.min.css">
+</head>
+<body>
+<!-- Навигационная панель -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">📚 Библиотека</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/books-page">Книги</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/clients-page">Клиенты</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/rents-page">Аренда</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2>Книги</h2>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 id="formTitle">Добавить книгу</h5>
+        </div>
+        <div class="card-body">
+            <form id="bookForm">
+                <div class="row">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" id="isbn" placeholder="ISBN (13 цифр)">
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" id="name" placeholder="Название">
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" id="author" placeholder="Автор">
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-12">
+                        <button type="button" class="btn btn-primary" onclick="saveBook()">Сохранить</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">Отмена</button>
+                        <a href="/" class="btn btn-success">На главную</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ISBN</th>
+            <th>Название</th>
+            <th>Автор</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody id="booksTable"></tbody>
+    </table>
+</div>
+
+<script src="/webjars/jquery/jquery.min.js"></script>
+<script>
+    let editMode = false;
+    let currentIsbn = null;
+
+    function loadBooks() {
+        $.ajax({
+            url: '/book/getBooks?page=0&size=100',
+            method: 'GET',
+            success: displayBooks
+        });
+    }
+
+    function displayBooks(books) {
+        const tbody = $('#booksTable');
+        tbody.empty();
+        books.forEach(book => {
+            tbody.append(`
+                <tr>
+                    <td>${book.id || book.isbn || ''}</td>
+                    <td>${book.name}</td>
+                    <td>${book.author || ''}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="editBook('${book.id || book.isbn}')">Edit</button>
+                    </td>
+                </tr>
+            `);
+        });
+    }
+
+    function saveBook() {
+        const bookData = {
+            id: $('#isbn').val(),
+            name: $('#name').val(),
+            author: $('#author').val()
+        };
+
+        const url = editMode ? '/book/editBook' : '/book/putBook';
+        const method = editMode ? 'PATCH' : 'POST';
+
+        $.ajax({
+            url: url,
+            method: method,
+            contentType: 'application/json',
+            data: JSON.stringify(bookData),
+            success: function() {
+                resetForm();
+                loadBooks();
+                alert(editMode ? 'Книга обновлена' : 'Книга добавлена');
+            },
+            error: function(xhr) {
+                if (xhr.status === 409) {
+                    alert('Книга с таким ISBN уже существует');
+                } else {
+                    alert('Ошибка сохранения книги');
+                }
+            }
+        });
+    }
+
+    function editBook(isbn) {
+        $.ajax({
+            url: '/book/getBooks?page=0&size=100',
+            method: 'GET',
+            success: function(books) {
+                const book = books.find(b => (b.id === isbn || b.isbn === isbn));
+                if (book) {
+                    editMode = true;
+                    currentIsbn = isbn;
+                    $('#isbn').val(book.id || book.isbn).prop('readonly', true);
+                    $('#name').val(book.name);
+                    $('#author').val(book.author);
+                    $('#formTitle').text('Редактировать книгу');
+                }
+            }
+        });
+    }
+
+    function resetForm() {
+        editMode = false;
+        currentIsbn = null;
+        $('#bookForm')[0].reset();
+        $('#isbn').prop('readonly', false);
+        $('#formTitle').text('Добавить книгу');
+    }
+
+    $(document).ready(() => loadBooks());
+</script>
+</body>
+</html>

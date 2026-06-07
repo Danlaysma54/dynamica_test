@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Аренда книг</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.min.css">
+    <style>
+        .container { margin-top: 20px; }
+        .card { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Аренда книг</h2>
+
+    <!-- Форма выдачи книги -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Выдать книгу</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-5">
+                    <label>ISBN книги</label>
+                    <input type="text" class="form-control" id="bookId" placeholder="13 цифр">
+                </div>
+                <div class="col-md-5">
+                    <label>ID клиента</label>
+                    <input type="number" class="form-control" id="clientId" placeholder="ID клиента">
+                </div>
+                <div class="col-md-2">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-success form-control" onclick="rentBook()">Выдать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Список арендованных книг -->
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">Арендованные книги</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>Книга</th>
+                    <th>Автор</th>
+                    <th>Читатель</th>
+                    <th>Дата выдачи</th>
+                    <th>ISBN</th>
+                </tr>
+                </thead>
+                <tbody id="rentsTable">
+                <tr>
+                    <td colspan="5" class="text-center">Загрузка...</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <br>
+    <a href="/" class="btn btn-secondary">На главную</a>
+</div>
+
+<script src="/webjars/jquery/jquery.min.js"></script>
+<script>
+    function loadRents() {
+        $.ajax({
+            url: '/renting/getRentedBooks?page=0&size=100',
+            method: 'GET',
+            success: function(rents) {
+                displayRents(rents);
+            },
+            error: function() {
+                $('#rentsTable').html('<tr><td colspan="5" class="text-center text-danger">Ошибка загрузки</td></tr>');
+            }
+        });
+    }
+
+    function displayRents(rents) {
+        const tbody = $('#rentsTable');
+        tbody.empty();
+
+        if (!rents || rents.length === 0) {
+            tbody.append('<tr><td colspan="5" class="text-center">Нет арендованных книг</td></tr>');
+            return;
+        }
+
+        rents.forEach(rent => {
+            // Ваш JSON содержит поля:
+            // name, surname, patronymic - данные клиента
+            // id - это bookId (ISBN)
+            // bookName - название книги
+            // author - автор
+            // wtime - дата выдачи
+
+            const fullName = `${rent.surname} ${rent.name} ${rent.patronymic || ''}`;
+            const rentDate = rent.wtime ? new Date(rent.wtime).toLocaleString('ru-RU') : 'Дата не указана';
+
+            tbody.append(`
+                    <tr>
+                        <td><strong>${rent.bookName || 'Н/Д'}</strong></td>
+                        <td>${rent.author || 'Н/Д'}</td>
+                        <td>${fullName}</td>
+                        <td>${rentDate}</td>
+                        <td><code>${rent.id || 'Н/Д'}</code></td>
+                    </tr>
+                `);
+        });
+    }
+
+    function rentBook() {
+        const bookId = $('#bookId').val().trim();
+        const clientId = $('#clientId').val();
+
+        if (!bookId || !clientId) {
+            alert('Заполните все поля');
+            return;
+        }
+
+        if (!/^\d{13}$/.test(bookId)) {
+            alert('ISBN должен содержать 13 цифр');
+            return;
+        }
+
+        const rentData = {
+            bookId: bookId,
+            clientId: parseInt(clientId)
+        };
+
+        $.ajax({
+            url: '/renting/rentBook',
+            method: 'PUT',
+            contentType: 'application/json',
+            data: JSON.stringify(rentData),
+            success: function() {
+                alert('Книга успешно выдана');
+                $('#bookId').val('');
+                $('#clientId').val('');
+                loadRents(); // Обновляем список
+            },
+            error: function(xhr) {
+                if (xhr.status === 409) {
+                    alert('Ошибка: книга уже выдана этому клиенту');
+                } else if (xhr.status === 404) {
+                    alert('Ошибка: книга или клиент не найдены');
+                } else {
+                    alert('Ошибка при выдаче книги');
+                }
+            }
+        });
+    }
+
+    // Загружаем список при загрузке страницы
+    $(document).ready(function() {
+        loadRents();
+        // Обновляем каждые 30 секунд
+        setInterval(loadRents, 30000);
+    });
+</script>
+</body>
+</html>

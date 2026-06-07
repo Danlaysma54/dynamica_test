@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Библиотечная система</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.min.css">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+            border-radius: 10px;
+        }
+        .card {
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">📚 Библиотека</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/books-page">Книги</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/clients-page">Клиенты</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/rents-page">Аренда</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-4">Добро пожаловать в библиотеку!</h1>
+            <p class="lead">Управление книгами, клиентами и арендой в одном месте</p>
+            <hr class="my-4" style="background-color: white;">
+            <p>Простая и удобная система для управления библиотечным фондом</p>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-4 mb-4" onclick="window.location.href='/books-page'">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="card-icon" style="font-size: 48px; margin-bottom: 20px;">📖</div>
+                    <h5 class="card-title">Книги</h5>
+                    <p class="card-text">
+                        Просмотр, добавление и редактирование книг<br>
+                        <small class="text-muted">Управление библиотечным фондом</small>
+                    </p>
+                    <span class="badge bg-primary">Управлять</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4" onclick="window.location.href='/clients-page'">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="card-icon" style="font-size: 48px; margin-bottom: 20px;">👥</div>
+                    <h5 class="card-title">Клиенты</h5>
+                    <p class="card-text">
+                        Просмотр, добавление и редактирование клиентов<br>
+                        <small class="text-muted">Управление читателями</small>
+                    </p>
+                    <span class="badge bg-success">Управлять</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4" onclick="window.location.href='/rents-page'">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="card-icon" style="font-size: 48px; margin-bottom: 20px;">🔄</div>
+                    <h5 class="card-title">Аренда</h5>
+                    <p class="card-text">
+                        Выдача книг и просмотр арендованных<br>
+                        <small class="text-muted">Учет выданных книг</small>
+                    </p>
+                    <span class="badge bg-info">Управлять</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-white text-center py-3 mt-5">
+    <div class="container">
+        <p class="mb-0">© 2026 Библиотечная система. Все права защищены.</p>
+    </div>
+</footer>
+
+<script src="/webjars/jquery/jquery.min.js"></script>
+<script src="/webjars/bootstrap/js/bootstrap.min.js"></script>
+</body>
+</html>

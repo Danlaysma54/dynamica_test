@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Клиенты</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.min.css">
+</head>
+<body>
+<div class="container mt-4">
+    <h2>Клиенты</h2>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 id="formTitle">Добавить клиента</h5>
+        </div>
+        <div class="card-body">
+            <form id="clientForm">
+                <div class="row">
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" id="name" placeholder="Имя">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" id="surname" placeholder="Фамилия">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" id="patronymic" placeholder="Отчество">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" class="form-control" id="dateOfBirth" placeholder="Дата рождения">
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-12">
+                        <button type="button" class="btn btn-primary" onclick="saveClient()">Сохранить</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">Отмена</button>
+                        <a href="/" class="btn btn-success">На главную</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Имя</th>
+            <th>Фамилия</th>
+            <th>Отчество</th>
+            <th>Дата рождения</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody id="clientsTable"></tbody>
+    </table>
+</div>
+
+<script src="/webjars/jquery/jquery.min.js"></script>
+<script>
+    let editMode = false;
+    let currentId = null;
+
+    function loadClients() {
+        $.ajax({
+            url: '/client/getClients?page=0&size=100',
+            method: 'GET',
+            success: displayClients
+        });
+    }
+
+    function displayClients(clients) {
+        const tbody = $('#clientsTable');
+        tbody.empty();
+        clients.forEach(client => {
+            tbody.append(`
+                    <tr>
+                        <td>${client.id}</td>
+                        <td>${client.name}</td>
+                        <td>${client.surname}</td>
+                        <td>${client.patronymic || ''}</td>
+                        <td>${client.dateOfBirth}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="editClient(${client.id})">Edit</button>
+                        </td>
+                    </tr>
+                `);
+        });
+    }
+
+    function saveClient() {
+        const clientData = {
+            name: $('#name').val(),
+            surname: $('#surname').val(),
+            patronymic: $('#patronymic').val(),
+            dateOfBirth: $('#dateOfBirth').val()
+        };
+
+        if (editMode && currentId) clientData.id = currentId;
+
+        const url = editMode ? '/client/editClient' : '/client/putClient';
+        const method = editMode ? 'PATCH' : 'POST';
+
+        $.ajax({
+            url: url,
+            method: method,
+            contentType: 'application/json',
+            data: JSON.stringify(clientData),
+            success: function() {
+                resetForm();
+                loadClients();
+                alert(editMode ? 'Клиент обновлен' : 'Клиент добавлен');
+            }
+        });
+    }
+
+    function editClient(id) {
+        $.ajax({
+            url: '/client/getClients?page=0&size=100',
+            method: 'GET',
+            success: function(clients) {
+                const client = clients.find(c => c.id === id);
+                if (client) {
+                    editMode = true;
+                    currentId = id;
+                    $('#name').val(client.name);
+                    $('#surname').val(client.surname);
+                    $('#patronymic').val(client.patronymic);
+                    $('#dateOfBirth').val(client.dateOfBirth);
+                    $('#formTitle').text('Редактировать клиента');
+                }
+            }
+        });
+    }
+
+    function resetForm() {
+        editMode = false;
+        currentId = null;
+        $('#clientForm')[0].reset();
+        $('#formTitle').text('Добавить клиента');
+    }
+
+    $(document).ready(() => loadClients());
+</script>
+</body>
+</html>

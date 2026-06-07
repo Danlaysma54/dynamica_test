@@ -1,0 +1,39 @@
+@startuml
+!theme plain
+hide circle
+skinparam linetype ortho
+
+entity "book" {
+  * **id** : bigserial [PK]
+  --
+  * **name** : text
+  * **author** : text
+  * **isbn** : varchar(13)
+  * **wtime** : timestamp
+  * **utime** : timestamp
+}
+
+entity "client" {
+  * **id** : bigserial [PK]
+  --
+  * **name** : text
+  * **surname** : text
+  * **patronymic** : text
+  * **date_of_birth** : date
+  * **wtime** : timestamp
+  * **utime** : timestamp
+}
+
+entity "taken_books" {
+  * **book_id** : bigint [FK]
+  * **client_id** : bigint [FK]
+  --
+  * **wtime** : timestamp
+  * **count** : int
+}
+
+' Отношения между таблицами
+book ||--o{ taken_books : "выдана"
+client ||--o{ taken_books : "взял"
+
+@enduml
